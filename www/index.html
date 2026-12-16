@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حاسبة الانسحاب من مضادات الاكتئاب</title>
+<meta name="claude:search" content="حاسبة عربية لجدولة الانسحاب التدريجي من مضادات الاكتئاب. يختار المستخدم الدواء والجرعة والمدة ونوع الانسحاب (خطي أو هايبربوليك) فيحصل على جدول يومي بالتواريخ والجرعات. تشبه أدوات drugtaper وإرشادات Maudsley.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef4f1;--card:#fff;--tx:#27413a;--mu:#62796f;--ac:#5b8f7d;--ac2:#e3efe9;--bd:#d3e2db;--wn:#fff4de;--wt:#6b5217;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17211e;--card:#1f2d29;--tx:#e2eee9;--mu:#9bb3aa;--ac:#79b29f;--ac2:#2a3d37;--bd:#35493f;--wn:#3a3220;--wt:#e8d49b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17211e;--card:#1f2d29;--tx:#e2eee9;--mu:#9bb3aa;--ac:#79b29f;--ac2:#2a3d37;--bd:#35493f;--wn:#3a3220;--wt:#e8d49b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:8px 0 4px;color:var(--ac)}
+.sub{color:var(--mu);font-size:.9rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.warn{background:var(--wn);color:var(--wt);border-radius:12px;padding:10px 12px;font-size:.85rem;margin-bottom:14px}
+label{display:block;font-size:.88rem;color:var(--mu);margin:10px 0 4px}
+select,input{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.go.sec{background:var(--ac2);color:var(--tx);margin-top:8px}
+.note{font-size:.8rem;color:var(--mu);margin-top:6px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;text-align:center}
+.sum div{background:var(--ac2);border-radius:12px;padding:8px;font-size:.8rem;color:var(--mu)}
+.sum b{display:block;font-size:1.05rem;color:var(--tx)}
+.tw{max-height:70vh;overflow:auto;border:1px solid var(--bd);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;text-align:center}
+th{position:sticky;top:0;background:var(--ac);color:#fff;padding:9px 6px}
+td{padding:7px 6px;border-top:1px solid var(--bd)}
+tr:nth-child(even) td{background:var(--ac2)}
+td.z{color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<h1>حاسبة الانسحاب من مضادات الاكتئاب</h1>
+<p class="sub">جدول يومي للتخفيض التدريجي (خطي أو هايبربوليك)</p>
+<div class="warn">⚠️ هذه الأداة للمساعدة والتثقيف فقط وليست بديلاً عن الطبيب. لا توقف دواءك ولا تغيّر جرعته دون استشارة طبيبك أو الصيدلي، وخصوصاً مع وجود أعراض انسحاب أو انتكاس.</div>
+
+<div class="card">
+<label for="drug">نوع الدواء</label>
+<select id="drug"></select>
+<div class="row">
+<div><label for="tab">قوة القرص/الكبسولة (ملغ)</label><select id="tab"></select></div>
+<div><label for="dose">الجرعة الحالية (ملغ/يوم)</label><input id="dose" type="number" step="any" min="0.1" inputmode="decimal"></div>
+</div>
+<div class="row">
+<div><label for="days">مدة الانسحاب (بالأيام)</label><input id="days" type="number" min="7" max="1500" value="365" inputmode="numeric"></div>
+<div><label for="start">تاريخ البدء</label><input id="start" type="date"></div>
+</div>
+<label>نوع الانسحاب</label>
+<div class="seg"><button id="bh" class="on" type="button">هايبربوليك (موصى به)</button><button id="bl" type="button">خطي</button></div>
+<div class="row">
+<div><label for="step">أصغر خطوة للجرعة</label>
+<select id="step"><option value="1">قرص كامل</option><option value="0.5" selected>نصف قرص</option><option value="0.25">ربع قرص</option><option value="liq">سائل (0.1 ملغ)</option></select></div>
+<div><label for="fin">الجرعة النهائية قبل التوقف (% إشغال)</label><input id="fin" type="number" min="1" max="40" value="10" inputmode="numeric"></div>
+</div>
+<p class="note" id="info"></p>
+<button class="go" id="calc" type="button">احسب الجدول</button>
+</div>
+
+<div id="out" hidden>
+<div class="card">
+<div class="sum"><div>عدد الأيام<b id="s1"></b></div><div>إجمالي الأقراص<b id="s2"></b></div><div>آخر يوم<b id="s3"></b></div></div>
+<div id="msg" class="warn" hidden></div>
+<div class="tw"><table><thead><tr><th>التاريخ</th><th>الجرعة (ملغ)</th><th>الأقراص</th><th>الهدف %</th></tr></thead><tbody id="tb"></tbody></table></div>
+<button class="go sec" id="cp" type="button">نسخ الجدول</button>
+<p class="note">بعد آخر يوم في الجدول يتم التوقف النهائي. إذا ظهرت أعراض انسحاب مزعجة فعُد إلى الجرعة السابقة وأبلغ طبيبك قبل التقدم.</p>
+</div>
+</div>
+<p class="note">المرجع: Horowitz &amp; Taylor، Lancet Psychiatry 2019، وإرشادات Maudsley للإيقاف التدريجي. المعاملات الدوائية تقديرية، ويُفضّل مراجعتها مع الطبيب أو الصيدلي.</p>
+</main>
+<script>
+// K = جرعة نصف الإشغال (ملغ)، E = أقصى إشغال للناقل SERT (%)
+var E=92;
+var D=[
+{n:"إسيتالوبرام (ليكسابرو)",k:1.4,t:[5,10,20],d:10},
+{n:"سيتالوبرام (سيبرالكس)",k:2.85,t:[10,20,40],d:20},
+{n:"سيرترالين (زولوفت)",k:7.5,t:[25,50,100],d:50},
+{n:"باروكسيتين (سيروكسات)",k:2.2,t:[10,20,30],d:20},
+{n:"فلوكسيتين (بروزاك)",k:6.3,t:[10,20,40],d:20},
+{n:"فلوفوكسامين",k:25,t:[50,100],d:100},
+{n:"فينلافاكسين (إيفكسور)",k:11,t:[37.5,75,150],d:75},
+{n:"دولوكسيتين (سيمبالتا)",k:10,t:[30,60],d:60}
+];
+var mode="h",$=function(i){return document.getElementById(i)};
+var ds=$("drug"),ts=$("tab");
+D.forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x.n;ds.appendChild(o)});
+function load(){var x=D[ds.value];ts.innerHTML="";x.t.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;ts.appendChild(o)});
+ts.value=x.t.indexOf(x.d)>-1?x.d/2>=x.t[0]&&x.t.indexOf(x.d/2)>-1?x.d/2:x.t[0]:x.t[0];
+$("dose").value=x.d;info()}
+function occ(d,k){return E*d/(d+k)}
+function dose(o,k){return k*o/(E-o)}
+function info(){var x=D[ds.value];$("info").textContent="الإشغال الحالي التقريبي: "+occ(+$("dose").value||0,x.k).toFixed(1)+"% من الناقل SERT"}
+ds.onchange=load;$("dose").oninput=info;
+function today(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+$("start").value=today();
+function setm(m){mode=m;$("bh").className=m=="h"?"on":"";$("bl").className=m=="l"?"on":"";$("fin").disabled=m=="l"}
+$("bh").onclick=function(){setm("h")};$("bl").onclick=function(){setm("l")};
+function fmt(n){return (Math.round(n*100)/100).toString()}
+var last="";
+$("calc").onclick=function(){
+var x=D[ds.value],st=+ts.value,d0=+$("dose").value,N=Math.round(+$("days").value),fin=+$("fin").value;
+if(!(d0>0)||!(N>=2)){alert&&0;$("msg").hidden=false;$("out").hidden=false;$("msg").textContent="أدخل جرعة ومدة صحيحتين.";return}
+var step=$("step").value=="liq"?0.1:st*(+$("step").value);
+var o0=occ(d0,x.k),oF=Math.min(fin,o0*0.95);
+var p=$("start").value.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]);
+var rows=[],carry=0,tot=0,txt="التاريخ\tالجرعة (ملغ)\tالأقراص\n";
+for(var i=0;i<N;i++){
+var want=mode=="h"?dose(o0-(o0-oF)*i/(N-1),x.k):d0*(1-i/N);
+want+=carry;var g=Math.max(0,Math.round(want/step)*step);carry=want-g;
+var c=new Date(dt);c.setDate(dt.getDate()+i);
+var ds2=c.toLocaleDateString("ar-u-nu-latn",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+var tb=g/st;tot+=tb;
+rows.push("<tr><td>"+ds2+"</td><td><b>"+fmt(g)+"</b></td><td"+(g==0?' class="z">—':">"+fmt(tb))+"</td><td>"+occ(g,x.k).toFixed(1)+"</td></tr>");
+txt+=ds2+"\t"+fmt(g)+"\t"+fmt(tb)+"\n";
+}
+$("tb").innerHTML=rows.join("");last=txt;
+var e=new Date(dt);e.setDate(dt.getDate()+N-1);
+$("s1").textContent=N;$("s2").textContent=fmt(tot);
+$("s3").textContent=e.toLocaleDateString("ar-u-nu-latn",{day:"numeric",month:"short",year:"numeric"});
+var w=[];
+if(mode=="h"&&N<90)w.push("المدة قصيرة؛ تُوصي الدراسات بتخفيضات بطيئة على أشهر مع فاصل أسبوعين إلى 4 أسابيع بين كل خطوة.");
+if(D[ds.value].n.indexOf("فلوكسيتين")>-1)w.push("الفلوكسيتين طويل نصف العمر، وقد تتأخر أعراض انسحابه أسابيع.");
+if(step>d0)w.push("أصغر خطوة أكبر من الجرعة الحالية؛ اختر خطوة أصغر.");
+$("msg").hidden=!w.length;$("msg").textContent=w.join(" ");
+$("out").hidden=false;$("out").scrollIntoView({behavior:"smooth"})};
+$("cp").onclick=function(){try{navigator.clipboard.writeText(last).then(function(){$("cp").textContent="تم النسخ ✓"},function(){$("cp").textContent="تعذّر النسخ"})}catch(e){$("cp").textContent="تعذّر النسخ"}};
+load();
+</script>
+</body>
+</html>
